@@ -102,18 +102,18 @@ The repository is organized as follows:
 FlappyBird-DQN-vs-Qwen/
 │
 ├── README.md
-├── requirements.txt
+├── requirements.txt (in Google Colab cell)
 │
 ├── notebooks/
 │   ├── FlappyBird_Qwen_vs_DQN_Training.ipynb
 │   ├── FlappyBird_Final_Evaluation.ipynb
 │   └── Prompt_A_vs_Prompt_B_Comparison.ipynb
 │
-├── experiments/
+├── experiments/ (too large to commit all)
 │   ├── Experiment_01/
 │   ├── Experiment_02/
 │   ├── Experiment_03/
-│   └── Experiment_04_Gamma_95/
+│   └── Experiment_04_Gamma_95/ 
 │
 ├── results/
 │   ├── evaluation_results.csv
