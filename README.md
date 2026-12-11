@@ -1,20 +1,20 @@
-# Flappy Bird: DQN Agent vs. Qwen Agent
+# Flappy Bird: DQN vs. Qwen2.5-0.5B
 
 ## Project Overview
 
-This project compares a traditional reinforcement learning agent, Deep Q-Network (DQN), with a pretrained large language model (LLM), Qwen2.5-0.5B-Instruct, in a simplified Flappy Bird environment.
+This project compares a traditional reinforcement learning agent with a pretrained large language model (LLM) in a simplified Flappy Bird environment.
 
-The objective is to investigate how these two approaches perform when making sequential decisions in the same interactive game environment. The DQN agent learns an action-selection policy through repeated interactions and reward feedback, whereas Qwen uses zero-shot inference to select actions without task-specific training or fine-tuning.
+The primary research question is:
 
-A custom environment was developed using the Gymnasium library. Rather than relying on visual screenshots, both agents operate using numerical game-state observations.
+**How do a Deep Q-Network (DQN) agent and a zero-shot Qwen2.5-0.5B-Instruct agent perform in the same Flappy Bird environment?**
 
-## Research Question
+A custom environment was developed using Gymnasium. Both agents interact with the environment using the same underlying game-state information and discrete action space. However, they process the observations differently: DQN receives a numerical state vector, while Qwen receives a textual prompt containing the corresponding game-state values.
 
-How do a traditional reinforcement learning agent (DQN) and a pretrained LLM (Qwen2.5-0.5B-Instruct) perform in the same interactive Flappy Bird environment?
+The project also evaluates random and rule-based agents as baseline comparisons and investigates whether modifying Qwen's decision-making instructions improves its performance.
 
 ## Environment
 
-The custom Flappy Bird environment uses a six-dimensional numerical observation space representing:
+The custom Flappy Bird environment provides a six-dimensional observation containing:
 
 - Bird vertical position
 - Bird vertical velocity
@@ -23,95 +23,114 @@ The custom Flappy Bird environment uses a six-dimensional numerical observation 
 - Upper boundary of the pipe gap
 - Lower boundary of the pipe gap
 
-The action space consists of two discrete actions:
+The environment has two possible actions:
 
 | Action | Description |
 |---|---|
-| 0 | Do nothing |
-| 1 | Flap |
+| `0` | Do nothing |
+| `1` | Flap |
 
-The environment provides rewards based on the bird's position relative to the upcoming pipe gap. Additional rewards and penalties are applied for successfully passing pipes and terminating an episode.
+The environment generates game episodes and pipe configurations using random seeds, allowing agents to be evaluated under consistent conditions.
 
 ## Agents
 
 ### 1. Deep Q-Network (DQN)
 
-The DQN agent was implemented using PyTorch. Its neural network consists of:
+DQN serves as the traditional reinforcement learning agent and is trained from scratch using PyTorch.
 
-- Six input neurons corresponding to the game-state observations
-- Two hidden layers with 512 neurons each
-- Two output neurons corresponding to the available actions
-- ReLU activation functions
+The implementation includes:
+- A multilayer perceptron with two hidden layers of 512 neurons each.
+- Experience replay with a buffer capacity of 100,000 transitions.
+- A target network updated every 300 gradient updates.
+- The Adam optimizer and Huber (Smooth L1) loss.
+- Epsilon-greedy exploration.
 
-The training implementation incorporates:
-- Experience replay
-- A target network
-- Epsilon-greedy exploration
-- Adam optimizer
-- Huber loss (Smooth L1 loss)
-
-The agent learns to select actions that maximize cumulative rewards through repeated environment interactions.
+The selected DQN checkpoint was obtained from the `Experiment_04_Gamma_95` training experiment.
 
 ### 2. Qwen2.5-0.5B-Instruct
 
-The LLM agent uses the pretrained Qwen2.5-0.5B-Instruct model through Hugging Face Transformers.
+Qwen serves as the pretrained language model agent. It is evaluated using zero-shot inference through Hugging Face Transformers.
 
-Qwen receives a textual prompt containing the current numerical game-state information, descriptions of the game mechanics, and the available actions. It uses deterministic zero-shot inference to select an action.
+No task-specific training or fine-tuning is performed. Instead, the numerical game-state observations are converted into a textual prompt, and Qwen is instructed to select one of the two available actions.
 
-No task-specific training, fine-tuning, or gradient updates are performed.
+Only outputs corresponding to valid actions (`0` or `1`) are accepted. Invalid outputs are treated as episode failures and tracked separately.
 
-### 3. Reference Baselines
+### 3. Baseline Agents
 
-Two additional agents are included for comparison:
+Two additional agents provide reference points for evaluating performance:
 
-- **Random Agent:** Selects between the two available actions with equal probability.
-- **Rule-Based Agent:** Selects the flap action when the bird's vertical position is below the upcoming pipe gap center; otherwise, it does nothing.
+- **Random agent:** Selects either action with equal probability.
+- **Rule-based agent:** Flaps when the bird is below the center of the upcoming pipe gap; otherwise, it does nothing.
 
-## Repository Structure
+## Experimental Evaluation
 
-The project notebooks are organized around three main experiments:
+The agents were evaluated across 30 fixed random seeds using the same environment configuration.
 
-| Notebook | Purpose |
-|---|---|
-| `FlappyBird_Qwen_vs_DQN_Training.ipynb` | Implements the environment and trains the DQN agent while setting up the Qwen agent. |
-| `FlappyBird_Final_Evaluation.ipynb` | Evaluates DQN, Qwen, random, and rule-based agents across 30 evaluation episodes. |
-| `Prompt_A_vs_Prompt_B_Comparison.ipynb` | Compares two Qwen prompting strategies across the same 30 evaluation seeds. |
+The following performance metrics were recorded:
 
-## Evaluation Methodology
+- **Average score:** Mean number of pipes passed per episode.
+- **Survival time:** Number of frames survived per episode.
+- **Cumulative reward:** Total reward accumulated during an episode.
+- **Success rate:** Percentage of episodes in which the agent successfully completed the evaluation objective.
+- **Invalid output rate:** Frequency of invalid actions generated by Qwen.
+- **Inference latency:** Time required for Qwen to generate an action.
 
-The agents are evaluated using 30 fixed random seeds under the same environment configuration.
+### Final Evaluation Results
 
-The following metrics are used:
-
-- **Average Score:** Mean number of pipes successfully passed.
-- **Success Rate:** Percentage of episodes in which the agent passes at least one pipe.
-- **Survival Time:** Number of simulation frames completed before an episode terminates.
-- **Cumulative Reward:** Total reward accumulated throughout an episode.
-- **Invalid Output Rate:** Proportion of Qwen decisions that do not produce a valid action.
-- **Inference Latency:** Time required by Qwen to process an observation and generate an action.
-
-A supplementary prompt-sensitivity experiment evaluates whether changing Qwen's decision instructions improves its performance.
-
-## Results
-
-The final evaluation produced the following results across 30 episodes:
-
-| Agent | Average Score | Survival Time (Frames) | Average Reward | Success Rate |
+| Agent | Average Score | Survival Frames | Mean Reward | Success Rate |
 |---|---:|---:|---:|---:|
 | DQN | 13.27 ± 4.19 | 1070.13 | 452.17 | 100% |
 | Qwen | 0.00 ± 0.00 | 47.83 | 0.05 | 0% |
 | Random | 0.00 ± 0.00 | 59.17 | 2.45 | 0% |
-| Rule-Based | 1.93 ± 2.52 | 269.53 | 82.43 | 60% |
+| Rule-based | 1.93 ± 2.52 | 269.53 | 82.43 | 60% |
 
-DQN achieved the strongest performance across the primary game-performance metrics. Although Qwen consistently generated valid actions, it did not successfully pass any pipes.
+Qwen produced valid actions throughout the evaluation, resulting in an invalid output rate of 0%.
 
-The supplementary prompt-sensitivity experiment also found that modifying Qwen's decision instructions did not improve its pipe-passing performance.
+Its mean inference latency was approximately 7,438 ms per decision.
+
+### Prompt-Sensitivity Experiment
+
+A supplementary experiment compared two versions of Qwen's decision-making prompt using the same 30 evaluation seeds.
+
+Both prompts achieved an average score of zero and a 0% success rate. Neither produced invalid actions. Although survival time and cumulative reward differed slightly, changing the decision instructions did not improve Qwen's pipe-passing performance.
+
+## Repository Structure
+
+The repository is organized as follows:
+
+```text
+FlappyBird-DQN-vs-Qwen/
+│
+├── README.md
+├── requirements.txt
+│
+├── notebooks/
+│   ├── FlappyBird_Qwen_vs_DQN_Training.ipynb
+│   ├── FlappyBird_Final_Evaluation.ipynb
+│   └── Prompt_A_vs_Prompt_B_Comparison.ipynb
+│
+├── experiments/
+│   ├── Experiment_01/
+│   ├── Experiment_02/
+│   ├── Experiment_03/
+│   └── Experiment_04_Gamma_95/
+│
+├── results/
+│   ├── evaluation_results.csv
+│   ├── prompt_comparison_results.csv
+│   └── figures/
+│
+└── report/
+    └── Final_Project_Report.pdf
+```
+
+*Note: The structure above describes the intended organization. Update the filenames and folders to match the files actually included in the repository.*
 
 ## Getting Started
 
 ### Requirements
 
-The project uses Python and the following main libraries and frameworks:
+The project uses the following Python libraries and tools:
 
 - Python
 - Gymnasium
@@ -120,45 +139,36 @@ The project uses Python and the following main libraries and frameworks:
 - NumPy
 - Matplotlib
 
-Additional dependencies may be required depending on the notebook.
-
 ### Running the Notebooks
 
-The notebooks are designed to be run in Google Colab.
+The notebooks were developed for execution in Google Colab.
 
 1. Clone or download this repository.
-2. Open the notebooks in Google Colab.
-3. Run the training notebook to initialize the environment and train the DQN agent.
-4. Run the final evaluation notebook to compare the four agents.
-5. Run the prompt comparison notebook to evaluate the two Qwen prompting strategies.
+2. Open the desired notebook in Google Colab.
+3. Install the required dependencies if they are not already available.
+4. Follow the notebook cells in order.
 
-**Note:** The evaluation notebooks depend on the trained DQN checkpoint and other artifacts generated or saved during the training workflow. Make sure these files are available at the paths expected by the notebooks before running the evaluations.
+The notebooks are organized by task:
 
-The Qwen model is accessed through Hugging Face Transformers and requires the model to be available for loading.
+| Notebook | Purpose |
+|---|---|
+| `FlappyBird_Qwen_vs_DQN_Training.ipynb` | Environment implementation and DQN training |
+| `FlappyBird_Final_Evaluation.ipynb` | Evaluation of DQN, Qwen, and baseline agents |
+| `Prompt_A_vs_Prompt_B_Comparison.ipynb` | Comparison of two Qwen prompt configurations |
+
+The trained DQN checkpoint and any required model artifacts must also be available when running the evaluation notebook.
 
 ## Limitations
 
 Several limitations should be considered when interpreting the results:
 
-- The project was completed under a limited development timeframe.
-- Available Google Colab GPU resources were limited, requiring final evaluation and prompt comparisons to be conducted using CPU computation.
-- The same 30 random seeds were used for DQN checkpoint selection and final evaluation, potentially introducing selection bias.
-- The comparison focuses on a simplified environment using numerical observations rather than visual game inputs.
-- The prompt-sensitivity experiment evaluates only two prompting strategies.
+- The evaluation was conducted using a limited number of 30 random seeds.
+- The selected DQN checkpoint and final evaluation used the same set of seeds, which may introduce selection bias.
+- Qwen's inference latency was measured under different computational conditions from DQN, so the latency results should not be interpreted as a direct efficiency comparison.
+- The project evaluates one Qwen model and one simplified game environment. The findings therefore should not be generalized to all LLMs or interactive environments.
 
-## Future Work
+## Conclusion
 
-Potential extensions include:
+The experimental results show that DQN substantially outperformed zero-shot Qwen2.5-0.5B-Instruct in the custom Flappy Bird environment. Although Qwen consistently generated valid actions, it did not successfully pass any pipes during the evaluation. The prompt-sensitivity experiment also found no improvement in pipe-passing performance from modifying its decision instructions.
 
-- Evaluating additional pretrained language models.
-- Investigating whether fine-tuning improves LLM decision-making.
-- Testing additional prompting strategies.
-- Using independent evaluation seeds to improve the robustness of performance estimates.
-- Exploring more complex game environments and observation representations.
-
-## Acknowledgments
-
-This project was completed as part of DATASCI 507: Data Science Analytics using Python.
-
-The project uses the Hugging Face Transformers library and the Qwen2.5-0.5B-Instruct pretrained model.
-
+These results highlight the difference between a reinforcement learning agent trained to optimize sequential decisions and a pretrained language model applied to a numerical game environment through zero-shot prompting.
