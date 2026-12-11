@@ -1,0 +1,8 @@
+experiment,episode,checkpoint,mean_score,std_score,median_score,mean_survival_frames,success_rate,checkpoint_path
+Experiment_01_Baseline,2000,checkpoint_ep_2000.pt,11.733333333333333,5.304086474910956,15.0,961.6666666666666,1.0,/content/drive/MyDrive/FlappyBird_Project/Experiment_01_Baseline/checkpoints/checkpoint_ep_2000.pt
+Experiment_02_LearningRate_0001,1900,checkpoint_ep_1900.pt,12.833333333333334,4.111240548858059,15.0,1041.0666666666666,1.0,/content/drive/MyDrive/FlappyBird_Project/Experiment_02_LearningRate_0001/checkpoints/checkpoint_ep_1900.pt
+Experiment_02_LearningRate_0005,2100,checkpoint_ep_2100.pt,10.133333333333333,5.538164350018523,12.5,834.7333333333333,1.0,/content/drive/MyDrive/FlappyBird_Project/Experiment_02_LearningRate_0005/checkpoints/checkpoint_ep_2100.pt
+Experiment_03_EpsilonDecay_99,2400,checkpoint_ep_2400.pt,12.066666666666666,4.645601058571678,15.0,980.7333333333333,1.0,/content/drive/MyDrive/FlappyBird_Project/Experiment_03_EpsilonDecay_99/checkpoints/checkpoint_ep_2400.pt
+Experiment_03_EpsilonDecay_999,2300,checkpoint_ep_2300.pt,2.1,2.7335716184331895,2.0,293.6333333333333,0.6333333333333333,/content/drive/MyDrive/FlappyBird_Project/Experiment_03_EpsilonDecay_999/checkpoints/checkpoint_ep_2300.pt
+Experiment_04_Gamma_95,2100,checkpoint_ep_2100.pt,13.266666666666667,4.193042951771696,15.0,1070.1333333333334,1.0,/content/drive/MyDrive/FlappyBird_Project/Experiment_04_Gamma_95/checkpoints/checkpoint_ep_2100.pt
+Experiment_04_Gamma_999,2400,checkpoint_ep_2400.pt,11.8,4.90179418242918,15.0,962.8,1.0,/content/drive/MyDrive/FlappyBird_Project/Experiment_04_Gamma_999/checkpoints/checkpoint_ep_2400.pt
